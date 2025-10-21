@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  meeting-room-bot:
+    build: .
+    ports:
+      - "3978:3978"
+    environment:
+      - MICROSOFT_APP_ID=${MICROSOFT_APP_ID}
+      - MICROSOFT_APP_PASSWORD=${MICROSOFT_APP_PASSWORD}
+      - PORT=3978
+      - DATABASE_PATH=/app/data/bookings.db
+      - NODE_ENV=production
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3978/api/messages', (res) => { process.exit(res.statusCode === 404 ? 0 : 1) })"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
